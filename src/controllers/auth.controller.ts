@@ -2,7 +2,6 @@ import type { Request, Response } from "express";
 import { db } from "../../data/db";
 import { users } from "../drizzle/schema";
 import { eq, or } from "drizzle-orm";
-import type { LoginRequest } from "../../data/types/request/auth";
 import { generateToken } from "../utils/jwt";
 
 export const register = async (req: Request, res: Response) => {
@@ -10,7 +9,10 @@ export const register = async (req: Request, res: Response) => {
 
   try {
     const existing = await db
-      .select()
+      .select({
+        username: users.username,
+        email: users.email,
+      })
       .from(users)
       .where(or(eq(users.email, email), eq(users.username, username)));
 
@@ -45,7 +47,10 @@ export const register = async (req: Request, res: Response) => {
         email,
         password: hashed,
       })
-      .returning();
+      .returning({
+        username: users.username,
+        email: users.email,
+      });
 
     return res.status(201).json({
       message: "Register berhasil",
@@ -61,7 +66,15 @@ export const login = async (req: Request, res: Response) => {
   const { email, password } = req.body;
 
   try {
-    const getUser = await db.select().from(users).where(eq(users.email, email));
+    const getUser = await db
+      .select({
+        id: users.id,
+        username: users.username,
+        password: users.password,
+        email: users.email,
+      })
+      .from(users)
+      .where(eq(users.email, email));
 
     const user = getUser[0];
     if (!user) {

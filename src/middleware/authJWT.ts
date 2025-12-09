@@ -1,7 +1,8 @@
 import type { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
 
-export interface AuthRequest extends Request {
+export interface AuthRequest<P = {}, Res = any, Body = {}, Query = {}>
+  extends Request<P, Res, Body, Query> {
   user?: any;
 }
 

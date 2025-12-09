@@ -8,3 +8,7 @@ tech stack:
 -express
 -postgres
 -drizzle
+
+2:
+-buat semua jadi query
+-buat satu controller untuk summary semua akun

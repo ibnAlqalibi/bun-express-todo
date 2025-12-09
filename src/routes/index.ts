@@ -1,10 +1,10 @@
 import { Router } from "express";
-import schedule from "./schedule.routes";
+import todo from "./todo.routes";
 import auth from "./auth.routes";
 
 const router = Router();
 
 router.use("/auth", auth);
-router.use("/schedule", schedule);
+router.use("/todo", todo);
 
 export default router;
