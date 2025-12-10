@@ -1,11 +1,15 @@
 import type { Request, Response } from "express";
 import { db } from "../../data/db";
-import { users } from "../drizzle/schema";
+import { roles, users } from "../drizzle/schema";
 import { eq, or } from "drizzle-orm";
 import { generateToken } from "../utils/jwt";
+import type { RegisterRequest } from "../../data/types/request/authRequest";
 
-export const register = async (req: Request, res: Response) => {
-  const { username, email, password } = req.body;
+export const register = async (
+  req: Request<{}, {}, RegisterRequest>,
+  res: Response
+) => {
+  const { name, username, email, password } = req.body;
 
   try {
     const existing = await db
@@ -43,6 +47,7 @@ export const register = async (req: Request, res: Response) => {
     const newUser = await db
       .insert(users)
       .values({
+        name,
         username,
         email,
         password: hashed,
@@ -72,8 +77,10 @@ export const login = async (req: Request, res: Response) => {
         username: users.username,
         password: users.password,
         email: users.email,
+        permissions: roles.permissions,
       })
       .from(users)
+      .innerJoin(roles, eq(roles.id, users.roleId))
       .where(eq(users.email, email));
 
     const user = getUser[0];
@@ -91,6 +98,7 @@ export const login = async (req: Request, res: Response) => {
       id: user.id,
       username: user.username,
       email: user.email,
+      permissions: user.permissions,
     });
 
     return res.json({

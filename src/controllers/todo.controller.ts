@@ -1,4 +1,4 @@
-import type { Response } from "express";
+import type { Request, Response } from "express";
 import { db } from "../../data/db";
 import { todos } from "../drizzle/schema";
 import { and, eq, sql } from "drizzle-orm";
@@ -6,12 +6,11 @@ import type {
   TodoCompleteSchema,
   TodoPostRequest,
   TodoUpdateRequest,
-} from "../../data/types/request/todo";
-import type { AuthRequest } from "../middleware/authJWT";
+} from "../../data/types/request/todoRequest";
 import { percentage } from "../utils/query";
 
 export const getTodos = async (
-  req: AuthRequest<{}, {}, {}, { limit: string }>,
+  req: Request<{}, {}, {}, { limit: string }>,
   res: Response
 ) => {
   const limit = req.query.limit ? parseInt(req.query.limit, 10) : null;
@@ -23,7 +22,7 @@ export const getTodos = async (
       completed: todos.completed,
     })
     .from(todos)
-    .where(eq(todos.userId, req.user.id))
+    .where(eq(todos.userId, req.user!.id))
     .orderBy(todos.id);
 
   let data = limit ? await query.limit(limit) : await query;
@@ -34,7 +33,7 @@ export const getTodos = async (
   });
 };
 
-export const getTodoSummary = async (req: AuthRequest, res: Response) => {
+export const getTodoSummary = async (req: Request, res: Response) => {
   try {
     const userId = req.user.id;
 
@@ -91,7 +90,7 @@ export const getTodoSummary = async (req: AuthRequest, res: Response) => {
 };
 
 export const getTodoById = async (
-  req: AuthRequest<{ id: string }>,
+  req: Request<{ id: string }>,
   res: Response
 ) => {
   const id = req.params.id;
@@ -102,7 +101,7 @@ export const getTodoById = async (
       completed: todos.completed,
     })
     .from(todos)
-    .where(and(eq(todos.id, id), eq(req.user.id, todos.userId)));
+    .where(and(eq(todos.id, id), eq(todos.userId, req.user.id)));
 
   if (data.length === 0) {
     return res.status(404).json({ message: "not found" });
@@ -115,7 +114,7 @@ export const getTodoById = async (
 };
 
 export const createNewTodo = async (
-  req: AuthRequest<{}, {}, TodoPostRequest>,
+  req: Request<{}, {}, TodoPostRequest>,
   res: Response
 ) => {
   try {
@@ -141,7 +140,7 @@ export const createNewTodo = async (
 };
 
 export const updateTodoById = async (
-  req: AuthRequest<{ id: string }, any, TodoUpdateRequest>,
+  req: Request<{ id: string }, any, TodoUpdateRequest>,
   res: Response
 ) => {
   try {
@@ -159,7 +158,7 @@ export const updateTodoById = async (
     const updated = await db
       .update(todos)
       .set(updateData)
-      .where(and(eq(todos.id, id), eq(req.user.id, todos.userId)))
+      .where(and(eq(todos.id, id), eq(todos.userId, req.user.id)))
       .returning({
         id: todos.id,
         title: todos.title,
@@ -182,7 +181,7 @@ export const updateTodoById = async (
 };
 
 export const completeTodoById = async (
-  req: AuthRequest<{ id: string }, any, TodoCompleteSchema>,
+  req: Request<{ id: string }, any, TodoCompleteSchema>,
   res: Response
 ) => {
   try {
@@ -200,7 +199,7 @@ export const completeTodoById = async (
     const updated = await db
       .update(todos)
       .set(updateData)
-      .where(and(eq(todos.id, id), eq(req.user.id, todos.userId)))
+      .where(and(eq(todos.id, id), eq(todos.userId, req.user.id)))
       .returning({
         id: todos.id,
         title: todos.title,
@@ -223,7 +222,7 @@ export const completeTodoById = async (
 };
 
 export const deleteTodoById = async (
-  req: AuthRequest<{ id: string }>,
+  req: Request<{ id: string }>,
   res: Response
 ) => {
   try {
@@ -234,7 +233,7 @@ export const deleteTodoById = async (
 
     const deleted = await db
       .delete(todos)
-      .where(and(eq(todos.id, id), eq(req.user.id, todos.userId)))
+      .where(and(eq(todos.id, id), eq(todos.userId, req.user.id)))
       .returning({
         id: todos.id,
         title: todos.title,

@@ -15,13 +15,19 @@ import {
 } from "../controllers/todo.controller";
 import { authJWT } from "../middleware/authJWT";
 import { getAllTodoSummary } from "../controllers/todo.all.controller";
+import { permission } from "../middleware/permission";
 
 const router = Router();
 
 // get
 router.get("/", authJWT, getTodos);
 
-router.get("/summary/all", authJWT, getAllTodoSummary);
+router.get(
+  "/summary/all",
+  authJWT,
+  permission(["todo.read.all"]),
+  getAllTodoSummary
+);
 
 router.get("/summary", authJWT, getTodoSummary);
 

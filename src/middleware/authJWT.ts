@@ -1,43 +1,39 @@
 import type { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
+import type { UserResponse } from "../../data/types/response/authResponse";
 
-export interface AuthRequest<P = {}, Res = any, Body = {}, Query = {}>
-  extends Request<P, Res, Body, Query> {
-  user?: any;
-}
+export function authJWT(req: Request, res: Response, next: NextFunction) {
+  const token = extractToken(req);
 
-export function authJWT(req: AuthRequest, res: Response, next: NextFunction) {
+  if (!token) {
+    return res.status(401).json({ message: "Unauthorized: Token required" });
+  }
+
+  const secret = process.env.JWT_SECRET;
+  if (!secret) {
+    throw new Error("JWT_SECRET not configured");
+  }
+
   try {
-    const authHeader = req.headers.authorization;
-
-    if (!authHeader) {
-      return res.status(401).json({ message: "Unauthorized: Token required" });
-    }
-
-    const token = authHeader.split(" ")[1];
-    if (!token) {
-      return res
-        .status(401)
-        .json({ message: "Unauthorized: Invalid token format" });
-    }
-
-    const secret = process.env.JWT_SECRET;
-    if (!secret) throw new Error("JWT_SECRET not found in env");
-
-    // Verify token
-    const decoded = jwt.verify(token, secret);
-
-    // Simpan user ke req.user
+    const decoded = jwt.verify(token, secret) as UserResponse;
     req.user = decoded;
-
-    next();
-  } catch (err: any) {
-    console.error("JWT Error:", err);
-
-    if (err.name === "TokenExpiredError") {
+    return next();
+  } catch (error: any) {
+    if (error.name === "TokenExpiredError") {
       return res.status(401).json({ message: "Token expired" });
     }
 
     return res.status(401).json({ message: "Invalid token" });
   }
+}
+
+function extractToken(req: Request): string | null {
+  const auth = req.headers.authorization;
+  if (!auth) return null;
+
+  const [scheme, token] = auth.split(" ");
+
+  if (scheme !== "Bearer" || !token) return null;
+
+  return token;
 }

@@ -1,15 +1,16 @@
-import type { Response } from "express";
+import type { Request, Response } from "express";
 import { db } from "../../data/db";
 import { todos, users } from "../drizzle/schema";
 import { eq, sql } from "drizzle-orm";
-import type { AuthRequest } from "../middleware/authJWT";
 import { percentage } from "../utils/query";
 
-export const getAllTodoSummary = async (req: AuthRequest, res: Response) => {
+export const getAllTodoSummary = async (req: Request, res: Response) => {
   try {
     const result = await db
       .select({
+        name: users.name,
         username: users.username,
+        email: users.email,
 
         todayPercent: percentage(
           sql`SUM(CASE WHEN DATE(${todos.createdAt}) = CURRENT_DATE AND ${todos.completed} = true THEN 1 END)`,

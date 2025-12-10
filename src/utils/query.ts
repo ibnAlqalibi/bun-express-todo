@@ -1,6 +1,9 @@
-import { sql } from "drizzle-orm";
+import { SQL, sql } from "drizzle-orm";
 
-export const percentage = (completed: any, total: any) => sql<string>`
+export const percentage = (
+  completed: SQL<number>,
+  total: SQL<number>
+) => sql<string>`
       COALESCE(
         ROUND(
           (${completed}::numeric / NULLIF(${total}, 0)) * 100

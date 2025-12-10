@@ -22,8 +22,10 @@ async function runSeed() {
   for (let i = 0; i < userCount; i++) {
     userList.push({
       username: faker.internet.username() + "_" + i,
+      name: "ibnu",
       email: faker.internet.email(),
       password: faker.internet.password(),
+      roleId: 1,
     });
   }
 
