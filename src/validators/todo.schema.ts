@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const todoPostSchema = z.object({
+export const todoCreateSchema = z.object({
   title: z.string().min(1, "title is required"),
 });
 

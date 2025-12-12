@@ -6,6 +6,8 @@ export const permission =
     try {
       const userPermissions = req.user.permissions;
 
+      if (userPermissions.includes("*")) return next();
+
       if (
         typeof permissions === "string" &&
         userPermissions.includes(permissions)
@@ -17,6 +19,7 @@ export const permission =
         const allowed = permissions.every((perm) => {
           return userPermissions.includes(perm);
         });
+
         if (allowed) return next();
       }
 

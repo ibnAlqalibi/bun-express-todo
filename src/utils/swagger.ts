@@ -11,7 +11,7 @@ const options: swaggerJsdoc.Options = {
       title: "API DOCS",
     },
     components: {
-      securitySchemas: {
+      securitySchemes: {
         bearerAuth: {
           type: "http",
           scheme: "bearer",
@@ -25,8 +25,24 @@ const options: swaggerJsdoc.Options = {
       },
     ],
   },
+  apis: [
+    "./src/routes/*.ts",
+    "./data/types/request/*.ts",
+    "./data/types/response/*.ts",
+  ],
 };
 
 const swaggerSpec = swaggerJsdoc(options);
 
-function swaggerDocs(add: Express, port: number) {}
+function swaggerDocs(app: Express, port: number) {
+  // swagger page
+  app.use("/docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+
+  // docs in json format
+  app.get("docs.json", (req: Request, res: Response) => {
+    res.setHeader("Content-Type", "application/json");
+    res.send(swaggerSpec);
+  });
+}
+
+export default swaggerDocs;

@@ -4,9 +4,15 @@ import { todos, users } from "../drizzle/schema";
 import { eq, sql } from "drizzle-orm";
 import { percentage } from "../utils/query";
 
-export const getAllTodoSummary = async (req: Request, res: Response) => {
+export const getAllTodoSummary = async (
+  req: Request<{}, {}, {}, { size: string; page: string }>,
+  res: Response
+) => {
   try {
-    const result = await db
+    const size = req.query.size ? parseInt(req.query.size, 10) : 10;
+    const page = req.query.page ? parseInt(req.query.page, 10) : 1;
+
+    const query = db
       .select({
         name: users.name,
         username: users.username,
@@ -56,7 +62,10 @@ export const getAllTodoSummary = async (req: Request, res: Response) => {
       .leftJoin(todos, eq(users.id, todos.userId))
       .groupBy(users.id, users.username);
 
-    res.send(result);
+    let data;
+    data = await query.limit(size).offset((page - 1) * size);
+
+    res.send(data);
   } catch (error) {
     console.error(error);
     res.status(500).json({ message: "internal server error" });

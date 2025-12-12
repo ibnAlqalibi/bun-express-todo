@@ -4,16 +4,17 @@ import { todos } from "../drizzle/schema";
 import { and, eq, sql } from "drizzle-orm";
 import type {
   TodoCompleteSchema,
-  TodoPostRequest,
+  TodoCreateRequest,
   TodoUpdateRequest,
 } from "../../data/types/request/todoRequest";
 import { percentage } from "../utils/query";
 
 export const getTodos = async (
-  req: Request<{}, {}, {}, { limit: string }>,
+  req: Request<{}, {}, {}, { size: string; page: string }>,
   res: Response
 ) => {
-  const limit = req.query.limit ? parseInt(req.query.limit, 10) : null;
+  const size = req.query.size ? parseInt(req.query.size, 10) : 10;
+  const page = req.query.page ? parseInt(req.query.page, 10) : 1;
 
   const query = db
     .select({
@@ -25,10 +26,23 @@ export const getTodos = async (
     .where(eq(todos.userId, req.user!.id))
     .orderBy(todos.id);
 
-  let data = limit ? await query.limit(limit) : await query;
+  let data;
+  if (size) {
+    if (page) {
+      data = await query.limit(size).offset((page - 1) * size);
+    } else {
+      data = await query.limit(size);
+    }
+  } else {
+    data = await query;
+  }
 
   res.json({
     message: "ok",
+    pagination: {
+      page,
+      size,
+    },
     data: data,
   });
 };
@@ -114,7 +128,7 @@ export const getTodoById = async (
 };
 
 export const createNewTodo = async (
-  req: Request<{}, {}, TodoPostRequest>,
+  req: Request<{}, {}, TodoCreateRequest>,
   res: Response
 ) => {
   try {
@@ -163,7 +177,6 @@ export const updateTodoById = async (
         id: todos.id,
         title: todos.title,
         completed: todos.completed,
-        userId: todos.userId,
       });
 
     if (updated.length === 0) {
@@ -204,7 +217,6 @@ export const completeTodoById = async (
         id: todos.id,
         title: todos.title,
         completed: todos.completed,
-        userId: todos.userId,
       });
 
     if (updated.length === 0) {
@@ -238,7 +250,6 @@ export const deleteTodoById = async (
         id: todos.id,
         title: todos.title,
         completed: todos.completed,
-        userId: todos.userId,
       });
 
     if (deleted.length === 0) {

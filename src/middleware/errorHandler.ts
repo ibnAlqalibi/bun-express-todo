@@ -9,6 +9,7 @@ export const errorHandler = (
 ) => {
   if (err instanceof ZodError) {
     return res.status(400).json({
+      msg: err.message,
       errors: err.flatten().fieldErrors,
     });
   }

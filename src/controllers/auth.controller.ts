@@ -3,11 +3,19 @@ import { db } from "../../data/db";
 import { roles, users } from "../drizzle/schema";
 import { eq, or } from "drizzle-orm";
 import { generateToken } from "../utils/jwt";
-import type { RegisterRequest } from "../../data/types/request/authRequest";
+import type {
+  LoginRequest,
+  RegisterRequest,
+} from "../../data/types/request/authRequest";
+import type {
+  ErrorRegisterResponse,
+  LoginResponse,
+  RegisterResponse,
+} from "../../data/types/response/authResponse";
 
 export const register = async (
   req: Request<{}, {}, RegisterRequest>,
-  res: Response
+  res: Response<RegisterResponse>
 ) => {
   const { name, username, email, password } = req.body;
 
@@ -23,7 +31,7 @@ export const register = async (
     if (existing.length > 0) {
       let existErrorRes = {
         message: "Error",
-        data: [] as { field: string; message: string }[],
+        data: [] as ErrorRegisterResponse[],
       };
 
       if (existing.find((user) => user.username === username)) {
@@ -67,7 +75,10 @@ export const register = async (
   }
 };
 
-export const login = async (req: Request, res: Response) => {
+export const login = async (
+  req: Request<{}, {}, LoginRequest>,
+  res: Response<LoginResponse>
+) => {
   const { email, password } = req.body;
 
   try {
