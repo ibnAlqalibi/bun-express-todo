@@ -9,7 +9,13 @@ export const getAllTodoSummary = async (
   res: Response
 ) => {
   try {
-    const size = req.query.size ? parseInt(req.query.size, 10) : 10;
+    const size =
+      req.query.size && parseInt(req.query.size, 10) <= 50
+        ? parseInt(req.query.size, 10)
+        : req.query.size && parseInt(req.query.size, 10) > 50
+        ? 50
+        : 10;
+
     const page = req.query.page ? parseInt(req.query.page, 10) : 1;
 
     const query = db
@@ -65,7 +71,14 @@ export const getAllTodoSummary = async (
     let data;
     data = await query.limit(size).offset((page - 1) * size);
 
-    res.send(data);
+    res.send({
+      message: "ok",
+      pagination: {
+        size,
+        page,
+      },
+      data,
+    });
   } catch (error) {
     console.error(error);
     res.status(500).json({ message: "internal server error" });

@@ -27,8 +27,6 @@ const router = Router();
  *      application/json:
  *       schema:
  *        $ref: '#/components/schemas/registerResponse'
- *    409:
- *     description: Conflict
  *    400:
  *     description: Bad request
  */
@@ -55,8 +53,6 @@ router.post("/register", validate(registerSchema), register);
  *      application/json:
  *       schema:
  *        $ref: '#/components/schemas/loginResponse'
- *    409:
- *     description: Conflict
  *    400:
  *     description: Bad request
  */
